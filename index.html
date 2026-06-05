@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>BDMS — Blood Donation & Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{--R:#E53935;--RD:#B71C1C;--RP:#FFEBEE;--G:#2E7D32;--GP:#E8F5E9;--A:#E65100;--AP:#FFF3E0;--BL:#1565C0;--BLP:#E3F2FD;--BG:#F4F4F8;--CARD:#FFF;--T1:#111;--T2:#555;--T3:#999;--BD:#E0E0E0;--NAV:60px;--HDR:58px;}
+.dk{--BG:#0A0A0A;--CARD:#1A1A1A;--T1:#F5F5F5;--T2:#AAA;--T3:#666;--BD:#2A2A2A;}
+html,body{height:100%;overflow:hidden;font-family:'Hind Siliguri',sans-serif;background:var(--BG);color:var(--T1);}
+#app{position:relative;width:100%;max-width:430px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;background:var(--BG);overflow:hidden;box-shadow:0 0 60px rgba(0,0,0,.18);}
+.hdr{height:var(--HDR);flex-shrink:0;background:var(--CARD);border-bottom:1px solid var(--BD);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:50;}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-box{width:36px;height:36px;border-radius:10px;background:var(--R);display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;flex-shrink:0;}
+.logo-text{font-size:17px;font-weight:700;letter-spacing:-.4px;line-height:1.1;}
+.logo-sub{font-size:10px;color:var(--T2);font-weight:500;display:block;}
+.hdr-btn{width:36px;height:36px;border-radius:50%;background:var(--BG);border:none;cursor:pointer;color:var(--T2);font-size:15px;display:flex;align-items:center;justify-content:center;transition:.15s;}
+.hdr-btn:active{transform:scale(.88);}
+.body{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;}
+.body::-webkit-scrollbar{display:none;}
+.bnav{height:var(--NAV);flex-shrink:0;background:var(--CARD);border-top:1px solid var(--BD);display:flex;z-index:50;}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:none;background:none;color:var(--T3);font-family:inherit;font-size:10px;font-weight:600;cursor:pointer;position:relative;transition:color .2s;padding:4px 0;}
+.nb i{font-size:21px;transition:transform .2s;}
+.nb.on{color:var(--R);}
+.nb.on i{transform:scale(1.12);}
+.nb::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:24px;height:3px;background:var(--R);border-radius:0 0 4px 4px;opacity:0;transition:opacity .2s;}
+.nb.on::before{opacity:1;}
+.sc{display:none;}
+.sc.on{display:block;animation:su .25s ease;}
+@keyframes su{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.pad{padding:14px 14px 28px;}
+.hero{background:linear-gradient(135deg,var(--RD) 0%,var(--R) 100%);border-radius:18px;padding:22px 20px;color:#fff;position:relative;overflow:hidden;margin-bottom:14px;}
+.hero::after{content:'🩸';position:absolute;font-size:110px;right:-12px;bottom:-18px;opacity:.07;line-height:1;}
+.hero h2{font-size:21px;font-weight:700;line-height:1.25;}
+.hero p{font-size:13px;opacity:.87;margin-top:6px;line-height:1.55;}
+.hbtns{display:flex;gap:9px;margin-top:18px;}
+.hb{flex:1;padding:11px 10px;border-radius:11px;border:none;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:.15s;text-align:center;}
+.hb:active{transform:scale(.95);}
+.hb-w{background:#fff;color:var(--R);}
+.hb-o{background:rgba(255,255,255,.18);color:#fff;border:1.5px solid rgba(255,255,255,.35);}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px;}
+.stat{background:var(--CARD);border-radius:13px;padding:13px 8px;text-align:center;}
+.sn{font-size:22px;font-weight:700;color:var(--R);line-height:1;}
+.sl{font-size:11px;color:var(--T2);margin-top:4px;}
+.stitle{font-size:16px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;}
+.slink{font-size:13px;color:var(--R);font-weight:500;background:none;border:none;cursor:pointer;font-family:inherit;}
+.ecard{background:var(--CARD);border-radius:15px;padding:13px 14px;margin-bottom:9px;display:flex;align-items:center;gap:12px;border-left:4px solid var(--R);}
+.eblood{width:46px;height:46px;background:var(--R);color:#fff;border-radius:11px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0;}
+.einfo{flex:1;min-width:0;}
+.ename{font-size:14px;font-weight:700;}
+.emeta{font-size:12px;color:var(--T2);margin-top:3px;line-height:1.5;}
+.uchip{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;white-space:nowrap;flex-shrink:0;}
+.uc-r{background:var(--RP);color:var(--R);}
+.uc-a{background:var(--AP);color:var(--A);}
+.uc-g{background:var(--GP);color:var(--G);}
+.fcard{background:var(--CARD);border-radius:15px;overflow:hidden;margin-bottom:14px;}
+.fcardh{padding:11px 15px;background:var(--R);color:#fff;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;}
+.ldot{width:8px;height:8px;border-radius:50%;background:#fff;flex-shrink:0;animation:ldp 1.3s infinite;}
+@keyframes ldp{0%,100%{opacity:1}50%{opacity:.3}}
+.fitem{display:flex;align-items:center;gap:11px;padding:11px 14px;border-bottom:1px solid var(--BD);}
+.fitem:last-child{border:none;}
+.fav{width:38px;height:38px;border-radius:50%;flex-shrink:0;background:var(--RP);color:var(--R);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;}
+.fi2{flex:1;min-width:0;}
+.fn{font-size:13px;font-weight:600;}
+.fd{font-size:12px;color:var(--T2);margin-top:2px;}
+.ft{font-size:11px;color:var(--T3);flex-shrink:0;}
+.rcard{background:var(--CARD);border-radius:15px;padding:13px 14px;margin-bottom:9px;display:flex;align-items:center;gap:12px;}
+.rnum{font-size:22px;flex-shrink:0;width:30px;text-align:center;}
+.rav{width:44px;height:44px;border-radius:50%;background:var(--RP);color:var(--R);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex-shrink:0;}
+.ri{flex:1;min-width:0;}
+.rname{font-size:14px;font-weight:700;}
+.rmeta{font-size:12px;color:var(--T2);margin-top:2px;}
+.rbdg{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;margin-top:4px;}
+.bdg-pt{background:#E8EAF6;color:#3949AB;}
+.bdg-gd{background:var(--AP);color:var(--A);}
+.bdg-sv{background:var(--BG);color:#607D8B;}
+.bdg-br{background:#FBE9E7;color:#BF360C;}
+.bdg-nw{background:var(--BG);color:var(--T3);}
+.rcnt{text-align:right;flex-shrink:0;}
+.rcn{font-size:18px;font-weight:700;color:var(--R);}
+.rcl{font-size:11px;color:var(--T3);}
+.dcard{background:var(--CARD);border-radius:15px;padding:13px 14px;margin-bottom:9px;display:flex;align-items:center;gap:11px;cursor:pointer;transition:.15s;}
+.dcard:active{transform:scale(.98);}
+.dav{width:46px;height:46px;border-radius:50%;flex-shrink:0;background:var(--RP);color:var(--R);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;}
+.di{flex:1;min-width:0;}
+.dn{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dm{font-size:12px;color:var(--T2);margin-top:3px;}
+.dr{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0;}
+.bpill{background:var(--R);color:#fff;font-weight:700;font-size:12px;padding:4px 10px;border-radius:20px;}
+.apill{font-size:11px;font-weight:700;padding:3px 9px;border-radius:10px;}
+.av-y{background:var(--GP);color:var(--G);}
+.av-n{background:var(--BG);color:var(--T3);}
+.reqbtn{padding:7px 12px;background:var(--RP);color:var(--R);border:none;border-radius:9px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:.15s;}
+.reqbtn:active{background:var(--R);color:#fff;}
+.reqbtn.dis{background:var(--BG);color:var(--T3);cursor:not-allowed;}
+.srow{display:flex;gap:8px;margin-bottom:12px;}
+.ssel{flex:1;min-width:0;padding:11px 12px;border-radius:11px;border:1.5px solid var(--BD);background:var(--CARD);color:var(--T1);font-family:inherit;font-size:13px;outline:none;transition:.2s;}
+.ssel:focus{border-color:var(--R);}
+.sbtn{padding:11px 16px;background:var(--R);color:#fff;border:none;border-radius:11px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:.15s;white-space:nowrap;}
+.sbtn:active{background:var(--RD);}
+.fbox{background:var(--CARD);border-radius:16px;padding:18px;margin-bottom:12px;}
+.ftitle{font-size:16px;font-weight:700;margin-bottom:15px;display:flex;align-items:center;gap:9px;}
+.fg{margin-bottom:13px;}
+.fl{font-size:12px;font-weight:700;color:var(--T2);display:block;margin-bottom:5px;letter-spacing:.2px;}
+.req{color:var(--R);}
+.fi,.fs,.fta{width:100%;padding:11px 13px;border-radius:10px;border:1.5px solid var(--BD);background:var(--BG);color:var(--T1);font-family:inherit;font-size:14px;outline:none;transition:.2s;-webkit-appearance:none;}
+.fi:focus,.fs:focus,.fta:focus{border-color:var(--R);}
+.fta{resize:vertical;min-height:72px;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.btn{width:100%;padding:13px;border:none;border-radius:12px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:.15s;display:flex;align-items:center;justify-content:center;gap:9px;margin-top:4px;}
+.btn:active{transform:scale(.98);}
+.btn-r{background:var(--R);color:#fff;}
+.btn-r:active{background:var(--RD);}
+.btn-g{background:var(--G);color:#fff;}
+.btn-g:active{background:#1B5E20;}
+.btn-s{background:var(--BG);color:var(--T2);border:1.5px solid var(--BD);margin-top:8px;font-size:14px;padding:12px;}
+.ptabs{display:flex;gap:7px;margin-bottom:15px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;}
+.ptabs::-webkit-scrollbar{display:none;}
+.pt{padding:8px 17px;border-radius:20px;border:1.5px solid var(--BD);background:var(--CARD);color:var(--T2);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;transition:.15s;flex-shrink:0;}
+.pt.on{background:var(--R);color:#fff;border-color:var(--R);}
+.arow{background:var(--CARD);border-radius:13px;padding:12px 13px;margin-bottom:7px;display:flex;align-items:center;gap:10px;}
+.ai{flex:1;min-width:0;}
+.an{font-size:14px;font-weight:700;}
+.as{font-size:12px;color:var(--T2);margin-top:2px;}
+.delbtn{width:32px;height:32px;border-radius:9px;border:none;cursor:pointer;background:var(--RP);color:var(--R);font-size:13px;display:flex;align-items:center;justify-content:center;transition:.15s;flex-shrink:0;}
+.delbtn:active{background:var(--R);color:#fff;}
+.editbtn{width:32px;height:32px;border-radius:9px;border:none;cursor:pointer;background:var(--BLP);color:var(--BL);font-size:13px;display:flex;align-items:center;justify-content:center;transition:.15s;flex-shrink:0;margin-right:5px;}
+.editbtn:active{background:var(--BL);color:#fff;}
+.cfmbtn{padding:6px 11px;border-radius:9px;border:none;background:var(--GP);color:var(--G);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:.15s;flex-shrink:0;white-space:nowrap;}
+.cfmbtn:active{background:var(--G);color:#fff;}
+.cfmbtn.dis{background:var(--BG);color:var(--T3);cursor:not-allowed;}
+.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s;max-width:430px;margin:0 auto;}
+.sheetbg.on{opacity:1;pointer-events:all;}
+.sheet{background:var(--CARD);border-radius:22px 22px 0 0;width:100%;max-height:88vh;overflow-y:auto;transform:translateY(100%);transition:transform .3s cubic-bezier(.25,.46,.45,.94);}
+.sheetbg.on .sheet{transform:translateY(0);}
+.shandle{width:36px;height:4px;background:var(--BD);border-radius:2px;margin:12px auto 0;}
+.shdr{padding:14px 18px 13px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--BD);}
+.shtitle{font-size:17px;font-weight:700;}
+.shclose{width:28px;height:28px;border-radius:50%;background:var(--BG);border:none;cursor:pointer;color:var(--T2);font-size:15px;display:flex;align-items:center;justify-content:center;}
+.sbody{padding:18px;}
+.drow{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--BD);}
+.drow:last-of-type{border:none;}
+.dlbl{font-size:12px;color:var(--T3);width:100px;flex-shrink:0;font-weight:600;margin-top:1px;}
+.dval{font-size:14px;font-weight:500;}
+.callbtn{width:100%;padding:13px;background:var(--G);color:#fff;border:none;border-radius:12px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:9px;}
+.callbtn:active{background:#1B5E20;}
+.loginwrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px;}
+.logincard{background:var(--CARD);border-radius:20px;padding:32px 24px;width:100%;max-width:340px;text-align:center;}
+.loginico{width:68px;height:68px;background:var(--R);border-radius:18px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:30px;margin:0 auto 18px;}
+.lerr{background:var(--RP);color:var(--R);border-radius:9px;padding:10px 13px;font-size:13px;margin-bottom:13px;display:none;}
+.twrap{position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:9999;width:calc(100% - 28px);max-width:400px;pointer-events:none;}
+.toast{background:#111;color:#fff;padding:11px 16px;border-radius:13px;font-size:13px;font-weight:600;margin-bottom:7px;display:flex;align-items:center;gap:9px;animation:tin .3s ease,tout .3s ease 2.1s forwards;box-shadow:0 8px 28px rgba(0,0,0,.22);}
+.toast.s{background:var(--G);}
+.toast.e{background:var(--R);}
+.toast.i{background:var(--BL);}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes tout{from{opacity:1}to{opacity:0}}
+.iprow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+.ipt{width:70px;height:70px;object-fit:cover;border-radius:9px;border:1.5px solid var(--BD);}
+.fup{border:2px dashed var(--BD);border-radius:11px;padding:15px;text-align:center;cursor:pointer;color:var(--T3);font-size:13px;background:var(--BG);position:relative;}
+.fup input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;}
+.phdr{padding:18px 14px 0;}
+.phdr h2{font-size:20px;font-weight:700;}
+.phdr p{font-size:12px;color:var(--T2);margin-top:3px;}
+.cbox{background:var(--BLP);border-radius:11px;padding:10px 13px;font-size:13px;color:var(--BL);margin-bottom:11px;display:none;line-height:1.55;}
+.empty{text-align:center;padding:38px 20px;}
+.empty i{font-size:34px;color:var(--T3);margin-bottom:10px;display:block;}
+.empty p{font-size:14px;color:var(--T3);}
+.clbl{font-size:13px;color:var(--T2);margin-bottom:10px;}
+.pickerbg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:300;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s;max-width:430px;margin:0 auto;}
+.pickerbg.on{opacity:1;pointer-events:all;}
+.picker{background:var(--CARD);border-radius:22px 22px 0 0;width:100%;max-height:82vh;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .3s cubic-bezier(.25,.46,.45,.94);}
+.pickerbg.on .picker{transform:translateY(0);}
+.picker-handle{width:36px;height:4px;background:var(--BD);border-radius:2px;margin:12px auto 0;flex-shrink:0;}
+.picker-hdr{padding:14px 16px 12px;border-bottom:1px solid var(--BD);flex-shrink:0;}
+.picker-title{font-size:16px;font-weight:700;margin-bottom:10px;}
+.picker-search{display:flex;gap:8px;}
+.picker-inp{flex:1;padding:10px 13px;border-radius:10px;border:1.5px solid var(--BD);background:var(--BG);color:var(--T1);font-family:inherit;font-size:14px;outline:none;transition:.2s;}
+.picker-inp:focus{border-color:var(--R);}
+.picker-body{overflow-y:auto;padding:10px 14px 24px;flex:1;}
+.picker-item{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:12px;cursor:pointer;transition:.15s;margin-bottom:5px;border:1.5px solid var(--BD);background:var(--BG);}
+.picker-item:hover,.picker-item:active{background:var(--RP);border-color:var(--R);}
+.picker-item.dis{opacity:.45;cursor:not-allowed;pointer-events:none;}
+.picker-av{width:40px;height:40px;border-radius:50%;background:var(--RP);color:var(--R);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0;}
+.picker-info{flex:1;min-width:0;}
+.picker-name{font-size:14px;font-weight:700;}
+.picker-sub{font-size:12px;color:var(--T2);margin-top:2px;}
+.picker-badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;flex-shrink:0;}
+.pk-ok{background:var(--GP);color:var(--G);}
+.pk-no{background:var(--BG);color:var(--T3);border:1px solid var(--BD);}
+.request-notify{background:var(--GP);border-radius:12px;padding:12px;margin-top:10px;font-size:13px;color:var(--G);}
+.dev-footer{text-align:center;padding:22px 14px 10px;border-top:1px solid var(--BD);margin-top:8px;}
+.dev-footer p{font-size:12px;color:var(--T3);margin-bottom:4px;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="hdr">
+    <div class="logo"><div class="logo-box"><i class="fas fa-hand-holding-heart"></i></div><div class="logo-text">BDMS <span class="logo-sub">Blood Donation & Management</span></div></div>
+    <button class="hdr-btn" id="themeBtn"><i class="fas fa-moon" id="themeIco"></i></button>
+  </div>
+
+  <div class="body">
+
+    <!-- HOME SCREEN -->
+    <div class="sc on" id="sc-home">
+      <div class="pad">
+        <div class="hero"><h2>রক্তদান করুন 🩸<br>জীবন বাঁচান</h2><p>BDMS — বাংলাদেশের বিশ্বস্ত রক্তদান ও ব্যবস্থাপনা প্ল্যাটফর্ম</p>
+          <div class="hbtns"><button class="hb hb-w" onclick="goTo('search')"><i class="fas fa-search"></i> রক্তদাতা খুঁজুন</button>
+          <button class="hb hb-o" onclick="goTo('request')"><i class="fas fa-ambulance"></i> জরুরি আবেদন</button></div>
+        </div>
+        <div class="stats"><div class="stat"><div class="sn" id="st-d">0</div><div class="sl">রক্তদাতা</div></div>
+        <div class="stat"><div class="sn" id="st-r">0</div><div class="sl">সক্রিয় আবেদন</div></div>
+        <div class="stat"><div class="sn" id="st-f">0</div><div class="sl">মোট দান</div></div></div>
+        <div class="stitle">🚨 জরুরি আবেদন <button class="slink" onclick="goTo('request')">সব দেখুন →</button></div>
+        <div id="home-reqs"></div>
+        <div class="stitle">📅 আসন্ন ইভেন্ট</div>
+        <div id="home-events"></div>
+        <div class="stitle" style="margin-top:6px">লাইভ ডোনেশন ফিড</div>
+        <div class="fcard"><div class="fcardh"><div class="ldot"></div> রিয়েল-টাইম আপডেট</div><div id="home-feed"></div></div>
+        <div class="stitle">🏆 শীর্ষ রক্তদাতা</div>
+        <div id="home-rank"></div>
+      </div>
+    </div>
+
+    <!-- SEARCH SCREEN -->
+    <div class="sc" id="sc-search">
+      <div class="phdr"><h2>🔍 রক্তদাতা খুঁজুন</h2><p>গ্রুপ ও জেলা অনুযায়ী অনুসন্ধান করুন</p></div>
+      <div class="pad" style="padding-top:14px">
+        <div class="srow"><select class="ssel" id="s-b"><option value="">সব গ্রুপ</option>
+          <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+          <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select>
+          <select class="ssel" id="s-d"></select><button class="sbtn" onclick="doSearch()"><i class="fas fa-search"></i></button>
+        </div>
+        <div class="cbox" id="s-compat"></div>
+        <div class="clbl" id="s-count"></div>
+        <div id="search-list"></div>
+      </div>
+    </div>
+
+    <!-- REQUEST SCREEN -->
+    <div class="sc" id="sc-request">
+      <div class="phdr"><h2>🚨 রক্তের আবেদন</h2><p>জরুরি রক্তের প্রয়োজনে আবেদন করুন</p></div>
+      <div class="pad" style="padding-top:14px">
+        <div class="fbox"><div class="ftitle"><i class="fas fa-plus-circle" style="color:var(--R)"></i> নতুন আবেদন</div>
+          <div class="frow"><div class="fg"><label class="fl">রোগীর নাম <span class="req">*</span></label><input class="fi" id="rq-n" placeholder="নাম লিখুন"></div>
+          <div class="fg"><label class="fl">যোগাযোগ <span class="req">*</span></label><input class="fi" id="rq-p" type="tel" placeholder="01XXXXXXXXX"></div></div>
+          <div class="frow"><div class="fg"><label class="fl">রক্তের গ্রুপ <span class="req">*</span></label><select class="fs" id="rq-b"><option value="">নির্বাচন</option>
+            <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+            <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select></div>
+          <div class="fg"><label class="fl">ব্যাগ সংখ্যা</label><input class="fi" id="rq-u" type="number" placeholder="কতো ব্যাগ" min="1" max="10"></div></div>
+          <div class="fg"><label class="fl">হাসপাতাল <span class="req">*</span></label><input class="fi" id="rq-h" placeholder="হাসপাতালের নাম ও ঠিকানা"></div>
+          <div class="frow"><div class="fg"><label class="fl">জেলা <span class="req">*</span></label><select class="fs" id="rq-d"></select></div>
+          <div class="fg"><label class="fl">জরুরিতা</label><select class="fs" id="rq-g"><option>এখনই (১ ঘণ্টা)</option><option>আজকের মধ্যে</option><option>৩ দিনের মধ্যে</option><option>১ সপ্তাহের মধ্যে</option></select></div></div>
+          <div class="fg"><label class="fl">বিস্তারিত</label><textarea class="fta" id="rq-nt" placeholder="রোগীর অবস্থা বা অন্য তথ্য..."></textarea></div>
+          <button class="btn btn-r" id="submitReqBtn"><i class="fas fa-paper-plane"></i> আবেদন পাঠান</button>
+        </div>
+        <div class="stitle">📋 সক্রিয় আবেদনসমূহ</div>
+        <div id="req-list"></div>
+      </div>
+    </div>
+
+    <!-- ADMIN SCREEN -->
+    <div class="sc" id="sc-admin">
+      <div id="adm-login"><div class="loginwrap"><div class="logincard"><div class="loginico"><i class="fas fa-shield-halved"></i></div>
+        <div style="font-size:20px;font-weight:700;margin-bottom:5px">Admin Login</div><div style="font-size:13px;color:var(--T2);margin-bottom:22px">BDMS ব্যবস্থাপনা প্যানেল</div>
+        <div class="lerr" id="lerr">ভুল username বা password!</div>
+        <div class="fg" style="text-align:left"><label class="fl">Username</label><input class="fi" id="au" placeholder="admin" type="text"></div>
+        <div class="fg" style="text-align:left"><label class="fl">Password</label><input class="fi" id="ap" placeholder="••••••" type="password"></div>
+        <button class="btn btn-r" id="loginBtn"><i class="fas fa-unlock-alt"></i> Login করুন</button>
+        <p style="margin-top:13px;font-size:11px;color:var(--T3)">user: admin &nbsp;|&nbsp; password: BDMS2026</p></div></div></div>
+
+      <div id="adm-dash" style="display:none">
+        <div class="phdr" style="display:flex;align-items:center;justify-content:space-between;padding-bottom:14px">
+          <div><h2 style="font-size:19px">⚙️ Admin Dashboard</h2><p style="font-size:11px;color:var(--T2);margin-top:2px">BDMS ব্যবস্থাপনা</p></div>
+          <button class="hdr-btn" onclick="doLogout()" title="Logout"><i class="fas fa-right-from-bracket"></i></button>
+        </div>
+        <div class="pad" style="padding-top:0">
+          <div class="ptabs"><button class="pt on" data-tab="tab-donors">🩸 ডোনার</button><button class="pt" data-tab="tab-reqs">🚨 আবেদন</button>
+          <button class="pt" data-tab="tab-feed">📡 ফিড</button><button class="pt" data-tab="tab-events">📅 ইভেন্ট</button><button class="pt" data-tab="tab-import">📥 আমদানি</button></div>
+
+          <div id="tab-donors"><div class="fbox"><div class="ftitle"><i class="fas fa-user-plus" style="color:var(--R)"></i> নতুন ডোনার নিবন্ধন</div>
+            <div class="frow"><div class="fg"><label class="fl">পূর্ণ নাম <span class="req">*</span></label><input class="fi" id="dn-n" placeholder="নাম লিখুন"></div>
+            <div class="fg"><label class="fl">মোবাইল <span class="req">*</span></label><input class="fi" id="dn-p" type="tel" placeholder="01XXXXXXXXX"></div></div>
+            <div class="frow"><div class="fg"><label class="fl">রক্তের গ্রুপ <span class="req">*</span></label><select class="fs" id="dn-b"><option value="">নির্বাচন</option>
+              <option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select></div>
+            <div class="fg"><label class="fl">জেলা <span class="req">*</span></label><select class="fs" id="dn-d"></select></div></div>
+            <div class="frow"><div class="fg"><label class="fl">পিতার নাম</label><input class="fi" id="dn-f" placeholder="পিতার নাম"></div>
+            <div class="fg"><label class="fl">NID</label><input class="fi" id="dn-ni" placeholder="NID নম্বর"></div></div>
+            <div class="fg"><label class="fl">ঠিকানা</label><textarea class="fta" id="dn-a" placeholder="সম্পূর্ণ ঠিকানা লিখুন"></textarea></div>
+            <div class="fg"><label class="fl">ইমেইল</label><input class="fi" id="dn-e" type="email" placeholder="email@example.com"></div>
+            <button class="btn btn-r" id="addDonorBtn"><i class="fas fa-check"></i> ডোনার নিবন্ধন করুন</button></div>
+            <button class="btn btn-g" id="exportBtn" style="margin-bottom:13px"><i class="fas fa-file-excel"></i> Excel এ এক্সপোর্ট করুন</button>
+            <div class="stitle" id="dcnt-lbl">সকল ডোনার</div><div id="adm-donors"></div>
+          </div>
+
+          <div id="tab-reqs" style="display:none"><div class="stitle">🚨 সকল আবেদন</div><div id="adm-reqs"></div></div>
+
+          <div id="tab-feed" style="display:none"><div class="fbox"><div class="ftitle"><i class="fas fa-circle-check" style="color:var(--G)"></i> ডোনেশন নিশ্চিত করুন</div>
+            <div id="picked-donor-box" style="display:none;background:var(--GP);border-radius:12px;padding:13px 14px;margin-bottom:13px">
+              <div style="font-size:12px;color:var(--G);font-weight:700;margin-bottom:4px">নির্বাচিত ডোনার</div>
+              <div style="display:flex;align-items:center;gap:10px"><div class="picker-av" id="pk-av" style="width:38px;height:38px;font-size:13px">?</div>
+              <div style="flex:1"><div style="font-size:14px;font-weight:700" id="pk-name">—</div><div style="font-size:12px;color:var(--G)" id="pk-sub">—</div></div>
+              <button onclick="clearPicked()" style="background:none;border:none;color:var(--G);font-size:18px;cursor:pointer"><i class="fas fa-xmark-circle"></i></button></div>
+            </div>
+            <button class="btn btn-r" id="openPickerBtn" style="margin-bottom:13px"><i class="fas fa-user-check"></i> ডোনার নির্বাচন করুন</button>
+            <div class="fg"><label class="fl">হাসপাতাল <span class="req">*</span></label><input class="fi" id="fd-h" placeholder="হাসপাতালের নাম"></div>
+            <button class="btn btn-g" id="addFeedBtn"><i class="fas fa-check-double"></i> ডোনেশন কনফার্ম করুন</button></div>
+            <div class="stitle">ফিড ইতিহাস</div><div id="adm-feed"></div>
+          </div>
+
+          <div id="tab-events" style="display:none"><div class="fbox"><div class="ftitle"><i class="fas fa-calendar-plus" style="color:var(--R)"></i> নতুন ইভেন্ট</div>
+            <div class="fg"><label class="fl">ইভেন্টের নাম <span class="req">*</span></label><input class="fi" id="ev-t" placeholder="ইভেন্টের নাম"></div>
+            <div class="fg"><label class="fl">বিবরণ</label><textarea class="fta" id="ev-d" placeholder="বিস্তারিত..."></textarea></div>
+            <div class="fg"><label class="fl">তারিখ</label><input class="fi" id="ev-dt" type="date"></div>
+            <div class="fg"><label class="fl">ছবি আপলোড</label><div class="fup"><input type="file" id="ev-i" multiple accept="image/*">
+              <i class="fas fa-image" style="font-size:24px;margin-bottom:6px;display:block"></i>ছবি বেছে নিন</div>
+              <div class="iprow" id="ev-prev"></div></div>
+            <button class="btn btn-r" id="addEvtBtn"><i class="fas fa-plus"></i> ইভেন্ট তৈরি করুন</button></div>
+            <div id="adm-events"></div>
+          </div>
+
+          <div id="tab-import" style="display:none"><div class="fbox"><div class="ftitle"><i class="fas fa-file-arrow-up" style="color:var(--G)"></i> Excel থেকে আমদানি</div>
+            <p style="font-size:13px;color:var(--T2);margin-bottom:14px;line-height:1.6">Excel কলাম: নাম, মোবাইল, রক্তের গ্রুপ, জেলা</p>
+            <div class="fg"><div class="fup"><input type="file" id="xl-f" accept=".xlsx,.xls">
+              <i class="fas fa-file-excel" style="font-size:28px;color:var(--G);margin-bottom:7px;display:block"></i>Excel ফাইল নির্বাচন করুন (.xlsx)</div></div>
+            <button class="btn btn-r" id="importBtn"><i class="fas fa-upload"></i> আমদানি করুন</button>
+            <button class="btn btn-s" id="resetBtn"><i class="fas fa-rotate-left"></i> ডেমো ডাটা রিসেট</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bnav"><button class="nb on" data-s="home"><i class="fas fa-house"></i><span>হোম</span></button>
+    <button class="nb" data-s="search"><i class="fas fa-magnifying-glass"></i><span>খুঁজুন</span></button>
+    <button class="nb" data-s="request"><i class="fas fa-droplet"></i><span>আবেদন</span></button>
+    <button class="nb" data-s="admin"><i class="fas fa-user-shield"></i><span>এডমিন</span></button>
+  </div>
+</div>
+
+<!-- Donor Detail Sheet -->
+<div class="sheetbg" id="dsheet"><div class="sheet"><div class="shandle"></div>
+  <div class="shdr"><div class="shtitle" id="sh-title">বিবরণ</div><button class="shclose" id="sh-close"><i class="fas fa-xmark"></i></button></div>
+  <div class="sbody" id="sh-body"></div></div></div>
+
+<!-- Donor Picker Modal -->
+<div class="pickerbg" id="donor-picker"><div class="picker"><div class="picker-handle"></div>
+  <div class="picker-hdr"><div class="picker-title" id="picker-title-txt">🩸 ডোনার নির্বাচন করুন</div>
+    <div class="picker-search"><input class="picker-inp" id="picker-q" type="text" placeholder="নাম, মোবাইল বা ব্লাড গ্রুপ দিয়ে খুঁজুন..." oninput="filterPicker()">
+      <button class="shclose" style="flex-shrink:0;width:36px;height:36px" onclick="closePicker()"><i class="fas fa-xmark"></i></button></div></div>
+  <div class="picker-body" id="picker-list"></div></div></div>
+
+<!-- Edit Donor Modal -->
+<div class="sheetbg" id="editSheet"><div class="sheet"><div class="shandle"></div>
+  <div class="shdr"><div class="shtitle">ডোনার তথ্য সম্পাদনা</div><button class="shclose" onclick="closeEditSheet()"><i class="fas fa-xmark"></i></button></div>
+  <div class="sbody" id="edit-body"></div></div></div>
+
+<div class="twrap" id="twrap"></div>
+
+<script>
+'use strict';
+
+const AU = 'admin', AP = 'BDMS2026';
+const DISTRICTS = ['ঢাকা','চট্টগ্রাম','রাজশাহী','খুলনা','সিলেট','বরিশাল','রংপুর','ময়মনসিংহ','কুমিল্লা','সিরাজগঞ্জ','কুষ্টিয়া','বগুড়া','যশোর','ফেনী','দিনাজপুর','নোয়াখালী','ব্রাহ্মণবাড়িয়া','চাঁদপুর','নারায়ণগঞ্জ','গাজীপুর','টাঙ্গাইল','জামালপুর','কিশোরগঞ্জ','মানিকগঞ্জ','মুন্সীগঞ্জ','শরীয়তপুর','ফরিদপুর','গোপালগঞ্জ','মাদারীপুর','রাজবাড়ী','নাটোর','পাবনা','নওগাঁ','চাঁপাইনবাবগঞ্জ','জয়পুরহাট','ঝিনাইদহ','মেহেরপুর','চুয়াডাঙ্গা','মাগুরা','নড়াইল','সাতক্ষীরা','বাগেরহাট','পিরোজপুর','ঝালকাঠি','বরগুনা','পটুয়াখালী','ভোলা','লক্ষ্মীপুর','হবিগঞ্জ','মৌলভীবাজার','সুনামগঞ্জ','কক্সবাজার','বান্দরবান','রাঙামাটি','খাগড়াছড়ি','ঠাকুরগাঁও','পঞ্চগড়','নীলফামারী','লালমনিরহাট','কুড়িগ্রাম','গাইবান্ধা'];
+const COMPAT = {'A+':['A+','A-','O+','O-'],'A-':['A-','O-'],'B+':['B+','B-','O+','O-'],'B-':['B-','O-'],'AB+':['A+','A-','B+','B-','AB+','AB-','O+','O-'],'AB-':['A-','B-','AB-','O-'],'O+':['O+','O-'],'O-':['O-']};
+
+let donors=[], requests=[], feed=[], events=[], evtFiles=[], loggedIn=false;
+let pickedDonorId=null, pendingFulfillReqId=null, editingDonorId=null;
+
+function updateEligibility() {
+  const today = new Date();
+  donors.forEach(d => {
+    if (d.cool && new Date(d.cool) <= today) {
+      d.ok = true;
+      d.cool = null;
+    }
+  });
+}
+
+function ini(n) { return (n||'').split(' ').map(w=>w[0]).join('').slice(0,2)||'?'; }
+function daysLeft(c) { if(!c) return 0; const d = Math.ceil((new Date(c)-Date.now())/864e5); return Math.max(0,d); }
+function timeAgo(t) { const s=Math.floor((Date.now()-new Date(t))/1000); if(s<60) return 'এইমাত্র'; if(s<3600) return Math.floor(s/60)+' মিনিট আগে'; if(s<86400) return Math.floor(s/3600)+' ঘণ্টা আগে'; return Math.floor(s/86400)+' দিন আগে'; }
+function getBadge(n) { if(n>=30) return ['💎 Platinum','bdg-pt']; if(n>=16) return ['🥇 Gold','bdg-gd']; if(n>=6) return ['🥈 Silver','bdg-sv']; if(n>=1) return ['🥉 Bronze','bdg-br']; return ['⭐ নতুন','bdg-nw']; }
+function urgClass(u) { if(u.includes('এখনই')) return 'uc-r'; if(u.includes('আজক')) return 'uc-a'; return 'uc-g'; }
+
+function save() {
+  localStorage.setItem('bdms_donors', JSON.stringify(donors));
+  localStorage.setItem('bdms_reqs', JSON.stringify(requests));
+  localStorage.setItem('bdms_feed', JSON.stringify(feed));
+  localStorage.setItem('bdms_events', JSON.stringify(events));
+}
+function load() {
+  donors = JSON.parse(localStorage.getItem('bdms_donors') || '[]');
+  requests = JSON.parse(localStorage.getItem('bdms_reqs') || '[]');
+  feed = JSON.parse(localStorage.getItem('bdms_feed') || '[]');
+  events = JSON.parse(localStorage.getItem('bdms_events') || '[]');
+  if (!donors.length) initDemo();
+  updateEligibility();
+  save();
+}
+
+function initDemo() {
+  donors = [
+    {id:'1',name:'আব্দুর রহিম',phone:'01711111101',blood:'A+',district:'ঢাকা',father:'আলী আকবর',nid:'1992261501',address:'মিরপুর-১২, ঢাকা',email:'rahim@mail.com',ok:true,cool:null,total:5},
+    {id:'2',name:'নাসরিন আক্তার',phone:'01711111102',blood:'A+',district:'ঢাকা',father:'শামসুল হক',nid:'',address:'উত্তরা, ঢাকা',email:'',ok:true,cool:null,total:18},
+    {id:'3',name:'করিমুল হাসান',phone:'01711111103',blood:'A-',district:'চট্টগ্রাম',father:'সুলতান মিয়া',nid:'',address:'হালিশহর, চট্টগ্রাম',email:'',ok:true,cool:null,total:12},
+    {id:'4',name:'শারমিন আক্তার',phone:'01711111104',blood:'B+',district:'রাজশাহী',father:'',nid:'',address:'উপশহর, রাজশাহী',email:'',ok:true,cool:null,total:3},
+    {id:'5',name:'নাহিদ হাসান',phone:'01711111105',blood:'B+',district:'সিলেট',father:'',nid:'',address:'জিন্দাবাজার, সিলেট',email:'',ok:false,cool:new Date(Date.now()+45*864e5).toISOString(),total:7},
+    {id:'6',name:'আরিফুর রহমান',phone:'01711111106',blood:'B-',district:'খুলনা',father:'',nid:'',address:'বয়রা, খুলনা',email:'',ok:true,cool:null,total:2},
+    {id:'7',name:'তানজিলা সুলতানা',phone:'01711111107',blood:'O+',district:'বরিশাল',father:'',nid:'',address:'চকবাজার, বরিশাল',email:'',ok:true,cool:null,total:23},
+    {id:'8',name:'মেহেদী হাসান',phone:'01711111108',blood:'O+',district:'রংপুর',father:'',nid:'',address:'মুন্সিপাড়া, রংপুর',email:'',ok:true,cool:null,total:9},
+    {id:'9',name:'ফাতেমা তুজ জোহরা',phone:'01711111109',blood:'O-',district:'সিরাজগঞ্জ',father:'',nid:'',address:'বাঘাবাড়ী, সিরাজগঞ্জ',email:'',ok:true,cool:null,total:31},
+    {id:'10',name:'শাকিল আহমেদ',phone:'01711111110',blood:'AB+',district:'কুষ্টিয়া',father:'',nid:'',address:'মলিদা, কুষ্টিয়া',email:'',ok:true,cool:null,total:1},
+    {id:'11',name:'রুমানা ইসলাম',phone:'01711111111',blood:'A+',district:'নওগাঁ',father:'',nid:'',address:'সদর, নওগাঁ',email:'',ok:true,cool:null,total:4},
+    {id:'12',name:'হাবিবুর রহমান',phone:'01711111112',blood:'B+',district:'পাবনা',father:'',nid:'',address:'পাবনা সদর',email:'',ok:true,cool:null,total:8},
+    {id:'13',name:'সাদিয়া আক্তার',phone:'01711111113',blood:'O+',district:'টাঙ্গাইল',father:'',nid:'',address:'টাঙ্গাইল সদর',email:'',ok:true,cool:null,total:2},
+    {id:'14',name:'মিজানুর রহমান',phone:'01711111114',blood:'A-',district:'গাজীপুর',father:'',nid:'',address:'টঙ্গী, গাজীপুর',email:'',ok:true,cool:null,total:1},
+    {id:'15',name:'নাজমা আক্তার',phone:'01711111115',blood:'AB-',district:'নারায়ণগঞ্জ',father:'',nid:'',address:'সিদ্ধিরগঞ্জ',email:'',ok:true,cool:null,total:6},
+  ];
+  requests = [
+    {id:'r1',name:'জনাব করিম',phone:'01755000100',blood:'O-',units:2,hospital:'ঢাকা মেডিকেল কলেজ',district:'ঢাকা',urgency:'এখনই (১ ঘণ্টা)',note:'জরুরি অপারেশন',status:'active',date:new Date().toISOString()},
+    {id:'r2',name:'মিসেস শাপলা',phone:'01866000200',blood:'A+',units:1,hospital:'সিরাজগঞ্জ সদর হাসপাতাল',district:'সিরাজগঞ্জ',urgency:'আজকের মধ্যে',note:'',status:'active',date:new Date().toISOString()},
+  ];
+  feed = [
+    {donor:'তানজিলা সুলতানা',blood:'O+',hospital:'ঢাকা মেডিকেল',district:'ঢাকা',time:new Date(Date.now()-36e5).toISOString()},
+    {donor:'নাসরিন আক্তার',blood:'A+',hospital:'BSMMU',district:'ঢাকা',time:new Date(Date.now()-72e5).toISOString()},
+    {donor:'ফাতেমা তুজ জোহরা',blood:'O-',hospital:'কুমিল্লা মেডিকেল',district:'কুমিল্লা',time:new Date(Date.now()-864e5).toISOString()},
+  ];
+  events = [{id:'e1',title:'ব্লাড ডোনেশন ক্যাম্প — ঢাকা',desc:'ঢাকা মেডিকেল কলেজ প্রাঙ্গণে রক্তদান শিবির',date:'2025-06-15',images:[]}];
+  save();
+}
+
+function fillDropdowns() {['s-d','rq-d','dn-d','fd-d'].forEach(id=>{const el=document.getElementById(id);if(!el)return;el.innerHTML=`<option value="">${id==='dn-d'||id==='fd-d'?'নির্বাচন করুন':'সব জেলা'}</option>`;DISTRICTS.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d;el.appendChild(o);});});}
+
+function goTo(s){document.querySelectorAll('.sc').forEach(el=>el.classList.remove('on'));document.getElementById('sc-'+s).classList.add('on');document.querySelectorAll('.nb').forEach(b=>b.classList.toggle('on',b.dataset.s===s));document.querySelector('.body').scrollTop=0;if(s==='home')renderHome();if(s==='search')renderSearch();if(s==='request')renderReqPage();if(s==='admin')renderAdmin();}
+
+function renderHome(){
+  updateEligibility(); save();
+  const activeR=requests.filter(r=>r.status==='active');
+  document.getElementById('st-d').textContent=donors.length;
+  document.getElementById('st-r').textContent=activeR.length;
+  document.getElementById('st-f').textContent=feed.length;
+  const el1=document.getElementById('home-reqs');
+  if(!activeR.length) el1.innerHTML='<div class="empty"><i class="fas fa-circle-check"></i><p>কোনো সক্রিয় আবেদন নেই</p></div>';
+  else el1.innerHTML=activeR.slice(0,4).map(r=>`<div class="ecard"><div class="eblood">${r.blood}</div><div class="einfo"><div class="ename">${r.name}</div><div class="emeta">🏥 ${r.hospital}<br>📍 ${r.district} &nbsp;·&nbsp; 📞 ${r.phone} &nbsp;·&nbsp; ${r.units||1} ব্যাগ</div></div><div class="uchip ${urgClass(r.urgency)}">${r.urgency.split('(')[0].trim()}</div></div>`).join('');
+  const evtDiv=document.getElementById('home-events');
+  if(!events.length) evtDiv.innerHTML='<div class="empty"><i class="fas fa-calendar-xmark"></i><p>কোনো ইভেন্ট নেই</p></div>';
+  else evtDiv.innerHTML=events.slice(0,3).map(e=>`<div class="ecard" style="border-left-color:var(--G)"><div class="eblood" style="background:var(--G)"><i class="fas fa-calendar-day"></i></div><div class="einfo"><div class="ename">${e.title}</div><div class="emeta">📅 ${e.date}<br>${e.desc}</div></div></div>`).join('');
+  const el2=document.getElementById('home-feed');
+  if(!feed.length) el2.innerHTML='<div class="empty"><i class="fas fa-satellite-dish"></i><p>কোনো ডোনেশন নেই</p></div>';
+  else el2.innerHTML=[...feed].reverse().slice(0,6).map(f=>`<div class="fitem"><div class="fav">${ini(f.donor)}</div><div class="fi2"><div class="fn">${f.donor}<span style="background:var(--R);color:#fff;font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px;margin-left:4px">${f.blood}</span></div><div class="fd">🏥 ${f.hospital||'—'} &nbsp;·&nbsp; 📍 ${f.district}</div></div><div class="ft">${timeAgo(f.time)}</div></div>`).join('');
+  const top=[...donors].sort((a,b)=>(b.total||0)-(a.total||0)).slice(0,5);
+  const medals=['🥇','🥈','🥉','4️⃣','5️⃣'];
+  if(!top.length) document.getElementById('home-rank').innerHTML='<div class="empty"><i class="fas fa-trophy"></i><p>কোনো ডোনার নেই</p></div>';
+  else document.getElementById('home-rank').innerHTML=top.map((d,i)=>{const[bl,bc]=getBadge(d.total||0);return`<div class="rcard"><div class="rnum">${medals[i]}</div><div class="rav">${ini(d.name)}</div><div class="ri"><div class="rname">${d.name}</div><div class="rmeta">📍 ${d.district} &nbsp;·&nbsp; ${d.blood}</div><span class="rbdg ${bc}">${bl}</span></div><div class="rcnt"><div class="rcn">${d.total||0}</div><div class="rcl">দান</div></div></div>`;}).join('');
+}
+
+function renderSearch(){
+  const blood=document.getElementById('s-b').value, dist=document.getElementById('s-d').value;
+  let list=[...donors];
+  if(blood) list=list.filter(d=>COMPAT[blood]&&COMPAT[blood].includes(d.blood));
+  if(dist) list=list.filter(d=>d.district===dist);
+  const cb=document.getElementById('s-compat');
+  if(blood&&COMPAT[blood]){cb.style.display='block';cb.innerHTML=`ℹ️ <b>${blood}</b> রোগীর জন্য সামঞ্জস্যপূর্ণ গ্রুপ: <b>${COMPAT[blood].join(', ')}</b>`;}
+  else cb.style.display='none';
+  document.getElementById('s-count').textContent=`${list.length}টি রক্তদাতা পাওয়া গেছে`;
+  const el=document.getElementById('search-list');
+  if(!list.length){el.innerHTML='<div class="empty"><i class="fas fa-user-slash"></i><p>কোনো রক্তদাতা পাওয়া যায়নি</p></div>';return;}
+  el.innerHTML=list.map(d=>{const[bl,bc]=getBadge(d.total||0);const days=!d.ok?daysLeft(d.cool):0;return`<div class="dcard" onclick="openSheet('${d.id}')"><div class="dav">${ini(d.name)}</div><div class="di"><div class="dn">${d.name}</div><div class="dm">📍 ${d.district} &nbsp;·&nbsp; 📞 ${d.phone}</div><span class="rbdg ${bc}" style="margin-top:4px">${bl} &nbsp;·&nbsp; দান: ${d.total||0}</span></div><div class="dr"><div class="bpill">${d.blood}</div><div class="apill ${d.ok?'av-y':'av-n'}">${d.ok?'✅ প্রস্তুত':'⏳ '+days+'দিন'}</div>${d.ok?`<button class="reqbtn" onclick="event.stopPropagation();sendRequestToDonor('${d.id}')"><i class="fas fa-envelope"></i> রিকোয়েস্ট</button>`:`<button class="reqbtn dis" disabled>অনুপলব্ধ</button>`}</div></div>`;}).join('');
+}
+function doSearch(){renderSearch();}
+
+function sendRequestToDonor(id){
+  const donor=donors.find(d=>d.id===id);
+  if(!donor||!donor.ok){toast('ডোনার এখন রক্ত দিতে প্রস্তুত নন','e');return;}
+  const activeReq=requests.find(r=>r.status==='active');
+  if(!activeReq){toast('কোনো সক্রিয় আবেদন নেই। আগে একটি আবেদন তৈরি করুন।','e');return;}
+  const msg=`🚨 জরুরি রক্তের প্রয়োজন!\n\nরোগী: ${activeReq.name}\nরক্তের গ্রুপ: ${activeReq.blood}\nহাসপাতাল: ${activeReq.hospital}\nযোগাযোগ: ${activeReq.phone}\n\nআপনি কি রক্ত দিতে পারবেন? দয়া করে উপরের নম্বরে যোগাযোগ করুন।`;
+  if(confirm(`"${donor.name}" কে রিকোয়েস্ট পাঠাবেন?\n\n${msg}`)){
+    window.open(`https://wa.me/${donor.phone}?text=${encodeURIComponent(msg)}`,'_blank');
+    toast(`✅ ${donor.name} কে WhatsApp এ রিকোয়েস্ট পাঠানো হয়েছে`,'s');
+  }
+}
+
+function openSheet(id,fromReq=false){
+  const d=donors.find(x=>x.id===id);if(!d)return;
+  const[bl,bc]=getBadge(d.total||0);const days=!d.ok?daysLeft(d.cool):0;
+  document.getElementById('sh-title').textContent=d.name;
+  document.getElementById('sh-body').innerHTML=`<div style="text-align:center;padding:14px 0 20px"><div class="dav" style="width:72px;height:72px;font-size:26px;margin:0 auto 13px">${ini(d.name)}</div><div class="bpill" style="display:inline-block;font-size:17px;padding:5px 20px">${d.blood}</div><div class="apill ${d.ok?'av-y':'av-n'}" style="display:inline-block;margin-left:8px;font-size:12px">${d.ok?'✅ রক্তদানের জন্য প্রস্তুত':'⏳ '+days+' দিন বাকি'}</div><div style="margin-top:8px"><span class="rbdg ${bc}">${bl} &nbsp;·&nbsp; মোট দান: ${d.total||0}</span></div></div><div class="drow"><div class="dlbl">মোবাইল</div><div class="dval">${d.phone}</div></div>${d.email?`<div class="drow"><div class="dlbl">ইমেইল</div><div class="dval">${d.email}</div></div>`:''}<div class="drow"><div class="dlbl">জেলা</div><div class="dval">${d.district}</div></div>${d.address?`<div class="drow"><div class="dlbl">ঠিকানা</div><div class="dval">${d.address}</div></div>`:''}${d.father?`<div class="drow"><div class="dlbl">পিতার নাম</div><div class="dval">${d.father}</div></div>`:''}${d.nid?`<div class="drow"><div class="dlbl">NID</div><div class="dval">${d.nid}</div></div>`:''}${!d.ok&&d.cool?`<div class="drow"><div class="dlbl">পরবর্তী দান</div><div class="dval">${new Date(d.cool).toLocaleDateString('bn-BD')}</div></div>`:''}${d.ok?`<a class="callbtn" href="tel:${d.phone}"><i class="fas fa-phone"></i> কল করুন (${d.phone})</a><button class="btn btn-s" style="margin-top:8px" onclick="copyText('${d.phone}')"><i class="fas fa-copy"></i> নম্বর কপি করুন</button>`:''}`;
+  document.getElementById('dsheet').classList.add('on');}
+document.getElementById('sh-close').addEventListener('click',()=>document.getElementById('dsheet').classList.remove('on'));
+document.getElementById('dsheet').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.classList.remove('on');});
+
+function renderReqPage(){
+  const active=requests.filter(r=>r.status==='active');
+  const el=document.getElementById('req-list');
+  if(!active.length) el.innerHTML='<div class="empty"><i class="fas fa-clipboard-list"></i><p>কোনো সক্রিয় আবেদন নেই</p></div>';
+  else el.innerHTML=active.map(r=>`<div class="ecard" style="background:var(--CARD);border-radius:15px;margin-bottom:9px"><div class="eblood">${r.blood}</div><div class="einfo" style="flex:1"><div class="ename">${r.name}</div><div class="emeta">🏥 ${r.hospital}<br>📍 ${r.district} &nbsp;·&nbsp; ⏰ ${r.urgency}<br>📞 ${r.phone} &nbsp;·&nbsp; ${r.units||1} ব্যাগ</div>${r.note?`<div style="font-size:12px;color:var(--T1);margin-top:4px">${r.note}</div>`:''}</div><a href="tel:${r.phone}" style="width:40px;height:40px;background:var(--GP);color:var(--G);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;text-decoration:none;flex-shrink:0"><i class="fas fa-phone"></i></a></div>`).join('');
+}
+document.getElementById('submitReqBtn').addEventListener('click',()=>{const n=v('rq-n'),p=v('rq-p'),b=v('rq-b'),h=v('rq-h'),d=v('rq-d');if(!n){toast('রোগীর নাম দিন','e');return;}if(!p||p.length<11){toast('সঠিক মোবাইল নম্বর দিন','e');return;}if(!b){toast('রক্তের গ্রুপ নির্বাচন করুন','e');return;}if(!h){toast('হাসপাতালের নাম দিন','e');return;}if(!d){toast('জেলা নির্বাচন করুন','e');return;}requests.push({id:'r'+Date.now(),name:n,phone:p,blood:b,units:v('rq-u')||1,hospital:h,district:d,urgency:v('rq-g'),note:v('rq-nt'),status:'active',date:new Date().toISOString()});save();['rq-n','rq-p','rq-h','rq-nt'].forEach(clr);sv('rq-b','');sv('rq-d','');renderReqPage();toast('✅ আবেদন সফলভাবে পাঠানো হয়েছে!','s');document.getElementById('st-r').textContent=requests.filter(r=>r.status==='active').length;});
+
+function renderAdmin(){
+  if(loggedIn){document.getElementById('adm-login').style.display='none';document.getElementById('adm-dash').style.display='block';renderAdmTab('tab-donors');}
+  else{document.getElementById('adm-login').style.display='block';document.getElementById('adm-dash').style.display='none';}}
+document.getElementById('loginBtn').addEventListener('click',doLogin);
+function doLogin(){const u=v('au'),p=v('ap');if(u===AU&&p===AP){loggedIn=true;document.getElementById('lerr').style.display='none';sv('au','');sv('ap','');renderAdmin();}else{const el=document.getElementById('lerr');el.style.display='block';el.textContent='ভুল username বা password! আবার চেষ্টা করুন।';}}
+function doLogout(){loggedIn=false;renderAdmin();toast('Logout সফল হয়েছে','i');}
+
+document.querySelectorAll('.ptabs .pt').forEach(tab=>{tab.addEventListener('click',()=>{document.querySelectorAll('.ptabs .pt').forEach(t=>t.classList.remove('on'));tab.classList.add('on');const tid=tab.dataset.tab;['tab-donors','tab-reqs','tab-feed','tab-events','tab-import'].forEach(t=>{document.getElementById(t).style.display='none';});document.getElementById(tid).style.display='block';renderAdmTab(tid);});});
+function renderAdmTab(tid){if(tid==='tab-donors')renderAdmDonors();if(tid==='tab-reqs')renderAdmReqs();if(tid==='tab-feed')renderAdmFeed();if(tid==='tab-events')renderAdmEvents();}
+
+function editDonor(id){
+  editingDonorId=id;
+  const d=donors.find(x=>x.id===id);
+  if(!d)return;
+  document.getElementById('edit-body').innerHTML=`
+    <div class="fg"><label class="fl">পূর্ণ নাম <span class="req">*</span></label><input class="fi" id="ed-n" value="${d.name.replace(/"/g,'&quot;')}"></div>
+    <div class="fg"><label class="fl">মোবাইল <span class="req">*</span></label><input class="fi" id="ed-p" value="${d.phone}"></div>
+    <div class="frow"><div class="fg"><label class="fl">রক্তের গ্রুপ</label><select class="fs" id="ed-b">${['A+','A-','B+','B-','O+','O-','AB+','AB-'].map(g=>`<option ${d.blood===g?'selected':''}>${g}</option>`).join('')}</select></div>
+    <div class="fg"><label class="fl">জেলা</label><select class="fs" id="ed-d">${DISTRICTS.map(di=>`<option ${d.district===di?'selected':''}>${di}</option>`).join('')}</select></div></div>
+    <div class="fg"><label class="fl">ঠিকানা</label><textarea class="fta" id="ed-a">${d.address||''}</textarea></div>
+    <div class="frow"><div class="fg"><label class="fl">পিতার নাম</label><input class="fi" id="ed-f" value="${d.father||''}"></div>
+    <div class="fg"><label class="fl">NID</label><input class="fi" id="ed-ni" value="${d.nid||''}"></div></div>
+    <div class="fg"><label class="fl">ইমেইল</label><input class="fi" id="ed-e" value="${d.email||''}"></div>
+    <div class="frow"><div class="fg"><label class="fl">মোট দান</label><input class="fi" id="ed-total" type="number" value="${d.total||0}"></div>
+    <div class="fg"><label class="fl">কুলডাউন</label><input class="fi" id="ed-cool" type="date" value="${d.cool?new Date(d.cool).toISOString().split('T')[0]:''}"></div></div>
+    <button class="btn btn-r" onclick="saveDonorEdit()"><i class="fas fa-save"></i> সংরক্ষণ করুন</button>
+  `;
+  document.getElementById('editSheet').classList.add('on');
+}
+function saveDonorEdit(){
+  const d=donors.find(x=>x.id===editingDonorId);
+  if(d){
+    d.name=v('ed-n');d.phone=v('ed-p');d.blood=v('ed-b');d.district=v('ed-d');
+    d.address=v('ed-a');d.father=v('ed-f');d.nid=v('ed-ni');d.email=v('ed-e');
+    d.total=parseInt(v('ed-total'))||0;
+    const coolDate=v('ed-cool');d.cool=coolDate?new Date(coolDate).toISOString():null;
+    d.ok=!d.cool||new Date(d.cool)<=new Date();
+    save();
+    closeEditSheet();
+    renderAdmDonors();
+    toast('ডোনার তথ্য আপডেট হয়েছে','s');
+  }
+}
+function closeEditSheet(){document.getElementById('editSheet').classList.remove('on');editingDonorId=null;}
+
+function renderAdmDonors(){
+  updateEligibility(); save();
+  document.getElementById('dcnt-lbl').textContent=`সকল ডোনার (${donors.length} জন)`;
+  const el=document.getElementById('adm-donors');
+  if(!donors.length){el.innerHTML='<div class="empty"><i class="fas fa-users-slash"></i><p>কোনো ডোনার নেই</p></div>';return;}
+  el.innerHTML=donors.map(d=>`<div class="arow"><div class="dav" style="width:38px;height:38px;font-size:13px">${ini(d.name)}</div><div class="ai"><div class="an">${d.name}</div><div class="as">${d.blood} &nbsp;·&nbsp; ${d.district} &nbsp;·&nbsp; ${d.phone} &nbsp;·&nbsp; দান: ${d.total||0}</div></div><button class="editbtn" onclick="editDonor('${d.id}')"><i class="fas fa-edit"></i></button><button class="cfmbtn ${d.ok?'':'dis'}" onclick="adminConfirm('${d.id}')" ${d.ok?'':'disabled'}>${d.ok?'✓ দান নিশ্চিত':'কুলডাউন'}</button><button class="delbtn" onclick="delDonor('${d.id}')"><i class="fas fa-trash"></i></button></div>`).join('');
+}
+
+function adminConfirm(id){
+  const d=donors.find(x=>x.id===id);
+  if(!d||!d.ok)return;
+  if(!confirm(`${d.name} (${d.blood}) আজ রক্ত দিয়েছেন? নিশ্চিত করুন।`))return;
+  const hosp=prompt('হাসপাতালের নাম লিখুন:');
+  if(!hosp){toast('হাসপাতালের নাম প্রয়োজন','e');return;}
+  d.ok=false;d.cool=new Date(Date.now()+90*864e5).toISOString();d.total=(d.total||0)+1;
+  feed.push({donor:d.name,blood:d.blood,hospital:hosp,district:d.district,time:new Date().toISOString()});
+  save();renderAdmDonors();renderAdmFeed();document.getElementById('st-f').textContent=feed.length;toast(`✅ ${d.name} — রক্তদান নথিভুক্ত! ৩ মাস কুলডাউন।`,'s');
+}
+function delDonor(id){if(!confirm('এই ডোনারকে মুছে ফেলবেন?'))return;donors=donors.filter(d=>d.id!==id);save();renderAdmDonors();document.getElementById('st-d').textContent=donors.length;toast('ডোনার মুছে ফেলা হয়েছে','i');}
+
+function renderAdmReqs(){
+  const el=document.getElementById('adm-reqs');
+  if(!requests.length){el.innerHTML='<div class="empty"><i class="fas fa-clipboard-list"></i><p>কোনো আবেদন নেই</p></div>';return;}
+  el.innerHTML=requests.map(r=>{const sc={active:'uc-r',fulfilled:'uc-g',cancelled:'av-n'}[r.status]||'av-n';const st={active:'সক্রিয়',fulfilled:'পূরণ হয়েছে',cancelled:'বাতিল'}[r.status];return`<div class="ecard" style="background:var(--CARD);border-radius:15px;margin-bottom:9px;border-left:4px solid ${r.status==='active'?'var(--R)':r.status==='fulfilled'?'var(--G)':'var(--BD)'}"><div class="eblood">${r.blood}</div><div class="einfo" style="flex:1"><div class="ename">${r.name}</div><div class="emeta">🏥 ${r.hospital} &nbsp;·&nbsp; 📍 ${r.district}<br>📞 ${r.phone} &nbsp;·&nbsp; ${r.urgency}</div><span class="uchip ${sc}" style="margin-top:5px;display:inline-block">${st}</span></div>${r.status==='active'?`<div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0"><button class="cfmbtn" onclick="fulfillReq('${r.id}')">✓ পূরণ</button><button class="delbtn" onclick="cancelReq('${r.id}')"><i class="fas fa-xmark"></i></button></div>`:''}</div>`;}).join('');
+}
+function fulfillReq(reqId){const r=requests.find(x=>x.id===reqId);if(!r)return;pendingFulfillReqId=reqId;sv('picker-q',r.blood);filterPicker();document.getElementById('picker-title-txt').textContent=`ডোনার বেছে নিন — ${r.blood} (${r.name})`;document.getElementById('donor-picker').classList.add('on');}
+function cancelReq(id){const r=requests.find(x=>x.id===id);if(r){r.status='cancelled';save();renderAdmReqs();document.getElementById('st-r').textContent=requests.filter(r=>r.status==='active').length;toast('আবেদন বাতিল করা হয়েছে','i');}}
+
+function renderAdmFeed(){
+  const el=document.getElementById('adm-feed');
+  if(!feed.length){el.innerHTML='<div class="empty"><i class="fas fa-satellite-dish"></i><p>কোনো ডোনেশন নেই</p></div>';return;}
+  el.innerHTML=[...feed].reverse().map((f,i)=>`<div class="arow"><div class="dav" style="width:36px;height:36px;font-size:12px">${ini(f.donor)}</div><div class="ai"><div class="an">${f.donor}<span style="background:var(--R);color:#fff;font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px;margin-left:4px">${f.blood}</span></div><div class="as">${f.hospital||'—'} &nbsp;·&nbsp; ${f.district} &nbsp;·&nbsp; ${timeAgo(f.time)}</div></div><button class="delbtn" onclick="delFeed(${feed.length-1-i})"><i class="fas fa-trash"></i></button></div>`).join('');
+}
+function openPicker(){pendingFulfillReqId=null;sv('picker-q','');document.getElementById('picker-title-txt').textContent='🩸 ডোনার নির্বাচন করুন';filterPicker();document.getElementById('donor-picker').classList.add('on');}
+function closePicker(){document.getElementById('donor-picker').classList.remove('on');if(!pickedDonorId)pendingFulfillReqId=null;}
+document.getElementById('donor-picker').addEventListener('click',e=>{if(e.target===e.currentTarget)closePicker();});
+function filterPicker(){const q=(document.getElementById('picker-q').value||'').toLowerCase().trim();let list=[...donors];if(q)list=list.filter(d=>d.name.toLowerCase().includes(q)||d.phone.includes(q)||d.blood.toLowerCase().includes(q));const el=document.getElementById('picker-list');if(!list.length){el.innerHTML='<div class="empty"><i class="fas fa-user-slash"></i><p>কোনো ডোনার পাওয়া যায়নি</p></div>';return;}el.innerHTML=list.map(d=>{const days=!d.ok?daysLeft(d.cool):0;return`<div class="picker-item ${d.ok?'':'dis'}" onclick="${d.ok?`pickDonor('${d.id}')`:''}"><div class="picker-av">${ini(d.name)}</div><div class="picker-info"><div class="picker-name">${d.name}</div><div class="picker-sub">${d.blood} &nbsp;·&nbsp; ${d.district} &nbsp;·&nbsp; ${d.phone}</div></div><div class="picker-badge ${d.ok?'pk-ok':'pk-no'}">${d.ok?'✅ প্রস্তুত':'⏳ '+days+'দিন'}</div></div>`;}).join('');}
+function pickDonor(id){const d=donors.find(x=>x.id===id);if(!d)return;if(pendingFulfillReqId){const r=requests.find(x=>x.id===pendingFulfillReqId);if(!r){pendingFulfillReqId=null;closePicker();return;}if(!confirm(`${d.name} (${d.blood}) এই আবেদনের জন্য রক্ত দিয়েছেন?\n\nরোগী: ${r.name}\nহাসপাতাল: ${r.hospital}`))return;const hosp=prompt('হাসপাতালের নাম লিখুন:');if(!hosp){toast('হাসপাতালের নাম প্রয়োজন','e');return;}d.ok=false;d.cool=new Date(Date.now()+90*864e5).toISOString();d.total=(d.total||0)+1;feed.push({donor:d.name,blood:d.blood,hospital:hosp,district:d.district,time:new Date().toISOString()});r.status='fulfilled';save();closePicker();pendingFulfillReqId=null;renderAdmReqs();renderAdmDonors();renderAdmFeed();document.getElementById('st-r').textContent=requests.filter(x=>x.status==='active').length;document.getElementById('st-f').textContent=feed.length;toast(`✅ ${d.name} — রক্তদান নথিভুক্ত! আবেদন পূরণ হয়েছে।`,'s');return;}pickedDonorId=id;const box=document.getElementById('picked-donor-box');box.style.display='block';document.getElementById('pk-av').textContent=ini(d.name);document.getElementById('pk-name').textContent=d.name;document.getElementById('pk-sub').textContent=`${d.blood} · ${d.district} · ${d.phone}`;closePicker();toast(`✔ ${d.name} নির্বাচিত হয়েছেন`,'s');}
+function clearPicked(){pickedDonorId=null;document.getElementById('picked-donor-box').style.display='none';}
+document.getElementById('openPickerBtn').addEventListener('click',openPicker);
+document.getElementById('addFeedBtn').addEventListener('click',()=>{if(!pickedDonorId){toast('প্রথমে একজন ডোনার নির্বাচন করুন','e');return;}const d=donors.find(x=>x.id===pickedDonorId);if(!d){toast('ডোনার খুঁজে পাওয়া যায়নি','e');return;}if(!d.ok){toast(`${d.name} এখন রক্ত দিতে পারবেন না`,'e');return;}if(!confirm(`${d.name} (${d.blood}) আজ রক্ত দিয়েছেন? নিশ্চিত করুন।`))return;const hosp=v('fd-h');if(!hosp){toast('হাসপাতালের নাম প্রয়োজন','e');return;}d.ok=false;d.cool=new Date(Date.now()+90*864e5).toISOString();d.total=(d.total||0)+1;feed.push({donor:d.name,blood:d.blood,hospital:hosp,district:d.district,time:new Date().toISOString()});save();clearPicked();clr('fd-h');renderAdmFeed();renderAdmDonors();document.getElementById('st-f').textContent=feed.length;toast(`✅ ${d.name} — রক্তদান নথিভুক্ত! ৩ মাস কুলডাউন।`,'s');});
+function delFeed(i){feed.splice(i,1);save();renderAdmFeed();document.getElementById('st-f').textContent=feed.length;toast('ফিড মুছে ফেলা হয়েছে','i');}
+
+function renderAdmEvents(){const el=document.getElementById('adm-events');if(!events.length){el.innerHTML='<div class="empty"><i class="fas fa-calendar-xmark"></i><p>কোনো ইভেন্ট নেই</p></div>';return;}el.innerHTML=events.map(ev=>`<div class="arow" style="flex-direction:column;align-items:flex-start;gap:8px"><div style="display:flex;width:100%;align-items:center;gap:10px"><div class="ai"><div class="an">${ev.title}</div><div class="as">${ev.desc} &nbsp;·&nbsp; ${ev.date}</div></div><button class="delbtn" onclick="delEvent('${ev.id}')"><i class="fas fa-trash"></i></button></div>${ev.images&&ev.images.length?`<div class="iprow">${ev.images.slice(0,3).map(i=>`<img src="${i}" class="ipt">`).join('')}</div>`:''}</div>`).join('');}
+document.getElementById('ev-i').addEventListener('change',e=>{evtFiles=Array.from(e.target.files);const prev=document.getElementById('ev-prev');prev.innerHTML='';evtFiles.forEach(f=>{const r=new FileReader();r.onload=ev=>{const img=document.createElement('img');img.src=ev.target.result;img.className='ipt';prev.appendChild(img);};r.readAsDataURL(f);});});
+document.getElementById('addEvtBtn').addEventListener('click',()=>{const t=v('ev-t');if(!t){toast('ইভেন্টের নাম দিন','e');return;}const ps=evtFiles.map(f=>new Promise(res=>{const r=new FileReader();r.onload=e=>res(e.target.result);r.readAsDataURL(f);}));Promise.all(ps).then(imgs=>{events.push({id:'e'+Date.now(),title:t,desc:v('ev-d'),date:v('ev-dt'),images:imgs});save();renderAdmEvents();['ev-t','ev-d','ev-dt'].forEach(clr);sv('ev-i','');document.getElementById('ev-prev').innerHTML='';evtFiles=[];toast('✅ ইভেন্ট তৈরি হয়েছে!','s');});});
+function delEvent(id){events=events.filter(e=>e.id!==id);save();renderAdmEvents();toast('ইভেন্ট মুছে ফেলা হয়েছে','i');}
+
+document.getElementById('addDonorBtn').addEventListener('click',()=>{const n=v('dn-n'),p=v('dn-p'),b=v('dn-b'),d=v('dn-d');if(!n){toast('নাম লিখুন','e');return;}if(!p||p.length<11){toast('সঠিক মোবাইল নম্বর দিন','e');return;}if(!b){toast('রক্তের গ্রুপ নির্বাচন করুন','e');return;}if(!d){toast('জেলা নির্বাচন করুন','e');return;}donors.push({id:Date.now().toString(),name:n,phone:p,blood:b,district:d,father:v('dn-f'),nid:v('dn-ni'),address:v('dn-a'),email:v('dn-e'),ok:true,cool:null,total:0});save();['dn-n','dn-p','dn-f','dn-ni','dn-a','dn-e'].forEach(clr);sv('dn-b','');sv('dn-d','');renderAdmDonors();document.getElementById('st-d').textContent=donors.length;toast(`✅ ${n} সফলভাবে নিবন্ধিত!`,'s');});
+document.getElementById('exportBtn').addEventListener('click',()=>{if(typeof XLSX==='undefined'){toast('XLSX লোড হয়নি','e');return;}const ws=XLSX.utils.json_to_sheet(donors.map(d=>({'পূর্ণ নাম':d.name,'রক্তের গ্রুপ':d.blood,'মোবাইল':d.phone,'জেলা':d.district,'পিতার নাম':d.father||'','NID':d.nid||'','ইমেইল':d.email||'','ঠিকানা':d.address||'','মোট দান':d.total||0})));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Donors');XLSX.writeFile(wb,'BDMS_Donors.xlsx');toast('✅ Excel ডাউনলোড হয়েছে','s');});
+document.getElementById('importBtn').addEventListener('click',()=>{const file=document.getElementById('xl-f').files[0];if(!file){toast('ফাইল নির্বাচন করুন','e');return;}const r=new FileReader();r.onload=e=>{const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);let cnt=0;rows.forEach(row=>{const n=row['নাম']||row['name']||row['পূর্ণ নাম'];const b=row['রক্তের গ্রুপ']||row['bloodGroup']||row['blood'];const p=(row['মোবাইল']||row['phone']||'').toString();const d=row['জেলা']||row['district']||'';if(n&&b&&p){donors.push({id:(Date.now()+cnt).toString(),name:n,blood:b,phone:p,district:d,father:row['পিতার নাম']||'',nid:row['NID']||'',email:row['ইমেইল']||'',address:row['ঠিকানা']||'',ok:true,cool:null,total:0});cnt++;}});save();renderAdmDonors();document.getElementById('st-d').textContent=donors.length;toast(`✅ ${cnt} জন ডোনার আমদানি হয়েছে`,'s');};r.readAsArrayBuffer(file);});
+document.getElementById('resetBtn').addEventListener('click',()=>{if(!confirm('সব ডাটা মুছে ডেমো ডাটা লোড করবেন?'))return;localStorage.clear();initDemo();renderAdmDonors();renderHome();toast('ডেমো ডাটা রিস্টোর হয়েছে','i');});
+
+document.querySelectorAll('.nb').forEach(btn=>{btn.addEventListener('click',()=>goTo(btn.dataset.s));});
+const tBtn=document.getElementById('themeBtn'),tIco=document.getElementById('themeIco');
+if(localStorage.getItem('bdms_dk')==='1'){document.documentElement.classList.add('dk');tIco.className='fas fa-sun';}
+tBtn.addEventListener('click',()=>{const dk=document.documentElement.classList.toggle('dk');tIco.className=dk?'fas fa-sun':'fas fa-moon';localStorage.setItem('bdms_dk',dk?'1':'0');});
+const TICONS={s:'✅',e:'❌',i:'ℹ️'};
+function toast(msg,type=''){const c=document.getElementById('twrap');const el=document.createElement('div');el.className='toast'+(type?' '+type:'');el.innerHTML=`<span>${TICONS[type]||'💬'}</span><span>${msg}</span>`;c.appendChild(el);setTimeout(()=>el.remove(),2600);}
+function v(id){return(document.getElementById(id)||{}).value||'';}
+function clr(id){const el=document.getElementById(id);if(el)el.value='';}
+function sv(id,val){const el=document.getElementById(id);if(el)el.value=val;}
+function copyText(t){navigator.clipboard.writeText(t).then(()=>toast('নম্বর কপি হয়েছে','s')).catch(()=>toast('কপি করা যায়নি','e'));}
+fillDropdowns();load();renderHome();
+</script>
+</body>
+</html>
